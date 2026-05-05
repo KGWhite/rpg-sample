@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: rpg_db
+    environment:
+      POSTGRES_USER: rpg_user
+      POSTGRES_PASSWORD: rpg_password
+      POSTGRES_DB: rpg_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/init:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./backend/api
+    container_name: rpg_api
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: rpg_user
+      DB_PASSWORD: rpg_password
+      DB_NAME: rpg_db
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: rpg_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
