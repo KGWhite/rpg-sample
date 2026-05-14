@@ -1,16 +1,13 @@
-FROM golang:1.21-alpine AS builder
+FROM golang:1.26.2-alpine3.23 AS builder
 
 WORKDIR /app
 
-COPY go.mod ./
-# COPY go.sum ./
-RUN go mod download
-
+# Copy source files first, then tidy and build in one step
 COPY . .
+# Generate go.sum and download dependencies, then build
+RUN go mod tidy && go build -o main .
 
-RUN go build -o main .
-
-FROM alpine:latest
+FROM alpine:3.23
 WORKDIR /app
 COPY --from=builder /app/main .
 EXPOSE 8080

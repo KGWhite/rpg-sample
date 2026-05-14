@@ -1,52 +1,78 @@
 # RPG Sample Project
 
-這個專案是一個包含後端 (Golang + Gin + PostgreSQL) 和前端 (React) 的全端應用程式。
+A full-stack application built with a Go (Gin) backend API, PostgreSQL database, and React frontend, orchestrated via Docker Compose.
 
-## 資料夾結構
+## Tech Stack
 
-- `/backend/api`: 後端 API，使用 Golang 和 Gin 框架。
-- `/backend/db`: 資料庫相關檔案，包含初始化 SQL 腳本 (`init/01-init.sql`)。
-- `/frontend`: 前端介面，使用 React 建立。
-- `docker-compose.yml`: 用於快速啟動所有服務的 Docker Compose 設定檔。
+| Layer    | Technology                    |
+|----------|-------------------------------|
+| Backend  | Go 1.26.2 + Gin v1.12.0       |
+| Database | PostgreSQL 18.3 (Alpine)      |
+| Frontend | React (Node.js)               |
+| Proxy    | Nginx (serving frontend)      |
 
-## 快速開始
+## Directory Structure
 
-請確保您的系統已安裝 [Docker](https://www.docker.com/) 與 [Docker Compose](https://docs.docker.com/compose/)。
-
-在專案根目錄中執行以下指令以啟動所有服務：
-
-```bash
-docker-compose up --build
+```
+rpg-sample/
+├── backend/
+│   ├── api/                  # Go Gin API service
+│   │   ├── Dockerfile
+│   │   ├── go.mod
+│   │   └── main.go
+│   └── db/                   # PostgreSQL service
+│       ├── Dockerfile
+│       └── init/             # SQL init scripts (auto-executed on first run)
+├── frontend/                 # React frontend
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── public/
+│   └── src/
+└── docker-compose.yml
 ```
 
-或使用較新的 Docker Compose v2：
+## Quick Start
+
+Ensure [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/) are installed.
+
+Run the following command in the project root to build and start all services:
 
 ```bash
 docker compose up --build
 ```
 
-### 服務端點
+## Service Endpoints
 
-- 前端 (React): `http://localhost:3000`
-- 後端 API (Gin): `http://localhost:8080`
-- 資料庫 (PostgreSQL): `localhost:5432`
+| Service            | URL / Address        |
+|--------------------|----------------------|
+| Frontend (React)   | http://localhost:3000 |
+| Backend API (Gin)  | http://localhost:8080 |
+| Database (PostgreSQL) | localhost:5432     |
 
-## 開發說明
+## Development Guide
 
-### 後端 API
+### Backend API
 
-進入 `/backend/api` 資料夾，您可以執行以下指令（需要安裝 Go 環境）：
+The API service is located in `backend/api/`. It uses Go modules for dependency management. Since `go.sum` is auto-generated during Docker build via `go mod tidy`, no local Go installation is required to run it through Docker.
+
+To run locally (requires Go 1.26.2+):
 
 ```bash
+cd backend/api
 go mod tidy
 go run main.go
 ```
 
-### 前端
+### Frontend
 
-進入 `/frontend` 資料夾，您可以執行以下指令（需要安裝 Node.js 環境）：
+The frontend is located in `frontend/`. To run locally (requires Node.js):
 
 ```bash
+cd frontend
 npm install
 npm start
 ```
+
+### Database Initialization
+
+SQL scripts placed in `backend/db/init/` are automatically executed by PostgreSQL on first startup (via Docker's `/docker-entrypoint-initdb.d` mechanism).

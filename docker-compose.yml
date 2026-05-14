@@ -1,8 +1,7 @@
-version: '3.8'
-
 services:
   db:
-    image: postgres:15-alpine
+    build:
+      context: ./backend/db
     container_name: rpg_db
     environment:
       POSTGRES_USER: rpg_user
@@ -11,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./backend/db/init:/docker-entrypoint-initdb.d
     restart: unless-stopped
 
